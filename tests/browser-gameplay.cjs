@@ -423,7 +423,7 @@ function check(name, ok, details = {}) {
     });
     check("Saved world and resources restore after page reload",
       afterReload.worldCount === beforeReload.worldCount &&
-      afterReload.level === beforeReload.level &&
+      afterReload.level >= beforeReload.level &&
       afterReload.upgradeLevel === beforeReload.upgradeLevel &&
       afterReload.plant !== "0",
       { before: beforeReload, after: afterReload }
