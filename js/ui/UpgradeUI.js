@@ -99,8 +99,13 @@ class UpgradeUI {
 
         const effect = document.createElement("p");
         const effectText = upgrade.getEffectText?.() || "";
-        effect.textContent = "効果 : ×" + Formatter.format(upgrade.getMultiplier()) +
-            (effectText ? " / " + effectText : "");
+        if (["divine_revelation", "heavenly_blessing", "world_tree"].includes(upgrade.id)) {
+            effect.textContent = "効果 : +" + Formatter.format(upgrade.getGrowthRate()) +
+                "倍/秒（Lvごとに1.2倍） / " + effectText;
+        } else {
+            effect.textContent = "効果 : ×" + Formatter.format(upgrade.getMultiplier()) +
+                (effectText ? " / " + effectText : "");
+        }
 
         item.append(title, cost, level, effect);
 
