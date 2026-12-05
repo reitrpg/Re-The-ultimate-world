@@ -2,8 +2,8 @@ import ErrorHandler from "./errorHandler.js";
 import BootProfiler from "./BootProfiler.js";
 import eventBus from "./eventBus.js";
 
-const APP_VERSION = "0.0.155";
-const SERVICE_WORKER_VERSION = "155";
+const APP_VERSION = "0.0.156";
+const SERVICE_WORKER_VERSION = "156";
 
 async function loadModule(path) {
     try {
