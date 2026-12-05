@@ -275,7 +275,8 @@ const BASE_URL = "http://127.0.0.1:4173/";
         negativeMaterialConversionRejected,
         conversionAfterNewBirthCount,
         EPAfterNewBirthConversion,
-        automationTabVisible: !document.querySelector('[data-tab="automation"]').hidden
+        automationSettingsContainerExists: Boolean(document.getElementById("automation-content")),
+        automationTabRemoved: !document.querySelector('[data-tab="automation"]')
       };
     });
 
@@ -353,9 +354,10 @@ const BASE_URL = "http://127.0.0.1:4173/";
       "EP conversion must remain usable after new birth");
     assert.ok(numeric.EPAfterNewBirthConversion > 0,
       "Post-new-birth conversion must add positive EP");
-    assert.equal(numeric.automationTabVisible, true);
+    assert.equal(numeric.automationSettingsContainerExists, true);
+    assert.equal(numeric.automationTabRemoved, true);
 
-    const tabIds = ["world", "statistics", "achievements", "settings", "automation", "world"];
+    const tabIds = ["world", "statistics", "achievements", "settings", "world"];
     for (const id of tabIds) {
       await page.locator('[data-tab="' + id + '"]').tap({ timeout: 5000 });
       await page.waitForFunction(tabId => {
