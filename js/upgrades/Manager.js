@@ -17,9 +17,9 @@ class UpgradeManager {
     initialize() {
         if (this.upgrades.size > 0) return;
 
-        this.create("divine_revelation", "天啓:農業革命 Ⅰ", 1.20, 10, "infinite", null, true, "植物の生産量を1.2倍", "plant");
-        this.create("heavenly_blessing", "神域:亡霊鉱山 Ⅰ", 1.20, 10, "infinite", null, true, "金属の生産量を1.2倍", "metal");
-        this.create("world_tree", "神秘:魔法技術 Ⅰ", 1.20, 10, "infinite", null, true, "魔力の生産量を1.2倍", "magic");
+        this.create("divine_revelation", "天啓:農業革命 Ⅰ", 1.20, 10, "infinite", null, true, "植物の生産増加速度 +0.05倍/秒。購入ごとに計算時間を10秒減算", "plant");
+        this.create("heavenly_blessing", "神域:亡霊鉱山 Ⅰ", 1.20, 10, "infinite", null, true, "金属の生産増加速度 +0.05倍/秒。購入ごとに計算時間を10秒減算", "metal");
+        this.create("world_tree", "神秘:魔法技術 Ⅰ", 1.20, 10, "infinite", null, true, "魔力の生産増加速度 +0.05倍/秒。購入ごとに計算時間を10秒減算", "magic");
         this.create("creator_will", "創造神の意思", 2.00, 1000, "infinite", null, false, "全体生産量を2倍");
 
         this.create("plant_fivefold", "生命樹の祝福", 5.00, 200, "limited", 1, true, "植物の生産量を5倍", "plant", "plant", "divine_revelation");
@@ -151,9 +151,9 @@ class UpgradeManager {
 
     normalizeUpgradeDefinitions() {
         const definitions = {
-            divine_revelation: { name: "天啓:農業革命 Ⅰ", multiplier: 1.20, targetResource: "plant", effectText: "植物の生産量を1.2倍" },
-            heavenly_blessing: { name: "神域:亡霊鉱山 Ⅰ", multiplier: 1.20, targetResource: "metal", effectText: "金属の生産量を1.2倍" },
-            world_tree: { name: "神秘:魔法技術 Ⅰ", multiplier: 1.20, targetResource: "magic", effectText: "魔力の生産量を1.2倍" },
+            divine_revelation: { name: "天啓:農業革命 Ⅰ", multiplier: 1.20, targetResource: "plant", effectText: "植物の生産増加速度 +0.05倍/秒。購入ごとに計算時間を10秒減算" },
+            heavenly_blessing: { name: "神域:亡霊鉱山 Ⅰ", multiplier: 1.20, targetResource: "metal", effectText: "金属の生産増加速度 +0.05倍/秒。購入ごとに計算時間を10秒減算" },
+            world_tree: { name: "神秘:魔法技術 Ⅰ", multiplier: 1.20, targetResource: "magic", effectText: "魔力の生産増加速度 +0.05倍/秒。購入ごとに計算時間を10秒減算" },
             creator_will: { multiplier: 2.00, targetResource: null, effectText: "全体生産量を2倍" },
             plant_fivefold: { name: "生命樹の祝福", cost: 200, multiplier: 5.00, targetResource: "plant", costResource: "plant", prerequisiteId: "divine_revelation", effectText: "植物の生産量を5倍" },
             metal_fivefold: { name: "深淵鉱脈の祝福", cost: 200, multiplier: 5.00, targetResource: "metal", costResource: "metal", prerequisiteId: "heavenly_blessing", effectText: "金属の生産量を5倍" },
