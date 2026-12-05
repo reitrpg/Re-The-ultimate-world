@@ -210,6 +210,7 @@ class World {
             .multiply(this.getResourceMultiplier(id))
             .multiply(uniqueMultiplier)
             .multiply(rebirthMultiplier)
+            .multiply(UpgradeManager.getResourceBonusMultiplier(id))
             .multiply(this.getResourceGrowthMultiplier(id));
     }
 
