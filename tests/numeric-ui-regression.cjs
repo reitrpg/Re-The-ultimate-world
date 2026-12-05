@@ -133,8 +133,8 @@ const BASE_URL = "http://127.0.0.1:4173/";
         Math.abs(magicGrowthMultiplier - 4) < 1e-9 &&
         Math.abs(plantFivefoldBonus - 5) < 1e-9;
 
-      // A successful purchase subtracts ten seconds from that resource's
-      // effective post-new-birth time; other materials remain unchanged.
+      // A successful purchase applies a five-second equivalent reduction to
+      // that resource's growth time; other materials remain unchanged.
       EPManager.set(1000000);
       const plantPurchaseAccepted = UpgradeManager.buy("divine_revelation");
       const plantTimeReductionAfterPurchase = activeWorld.resourceGrowthTimeReduction.plant;
@@ -286,8 +286,8 @@ const BASE_URL = "http://127.0.0.1:4173/";
       "Each material must have its own time-based production growth multiplier");
     assert.equal(numeric.plantPurchaseAccepted, true,
       "The plant growth upgrade purchase should succeed");
-    assert.equal(numeric.plantTimeReductionAfterPurchase, 10,
-      "A plant upgrade purchase must subtract ten seconds from plant growth time");
+    assert.equal(numeric.plantTimeReductionAfterPurchase, 5,
+      "A plant upgrade purchase must subtract five seconds from plant growth time");
     assert.equal(numeric.metalTimeReductionAfterPlantPurchase, 20,
       "Plant purchases must not change metal growth time");
     assert.equal(numeric.negativeWorldGainRejected, true, "Negative EXP gains must be ignored");
