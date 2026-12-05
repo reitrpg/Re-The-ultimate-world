@@ -82,6 +82,7 @@ const assert = require("node:assert/strict");
       return {
         plasmaUnlocked: Plasma.isUnlocked(),
         plasmaEnergy: Plasma.getEnergy().toString(),
+        initialAutomationUpgradeCost: Plasma.getAutomationUpgradeCost().toNumber(),
         epReset: EP.get().isZero(),
         worldsReset: Worlds.getCount() === 0,
         materialsReset: ["plant", "metal", "magic"].every(
@@ -96,7 +97,12 @@ const assert = require("node:assert/strict");
         plasmaTabVisible: !document.querySelector("[data-tab='plasma']").hidden,
         plasmaTabActive: document.querySelector("[data-tab='plasma']").classList.contains("active"),
         overlayRemoved: !document.getElementById("phase-transition-overlay"),
-        bodyRestored: !document.body.classList.contains("phase-transition-active")
+        bodyRestored: !document.body.classList.contains("phase-transition-active"),
+        automationUpgradePurchase1: Plasma.purchaseAutomationUpgrade(),
+        automationUpgradeLevel1: Plasma.getAutomationUpgradeLevel(),
+        automationIntervalAfter1: Plasma.getAutomationIntervalMs(),
+        automationUpgradeCost2: Plasma.getAutomationUpgradeCost().toNumber(),
+        automationEnergyAfter1: Plasma.getEnergy().toNumber()
       };
     });
 
@@ -115,6 +121,12 @@ const assert = require("node:assert/strict");
     assert.equal(result.plasmaTabActive, true);
     assert.equal(result.overlayRemoved, true);
     assert.equal(result.bodyRestored, true);
+    assert.equal(result.initialAutomationUpgradeCost, 1);
+    assert.equal(result.automationUpgradePurchase1, true);
+    assert.equal(result.automationUpgradeLevel1, 1);
+    assert.equal(result.automationIntervalAfter1, 500);
+    assert.equal(result.automationUpgradeCost2, 2);
+    assert.equal(result.automationEnergyAfter1, 0);
 
     console.log("[PASS] EP phase-one completion cinematic and plasma unlock");
     console.log(JSON.stringify(result, null, 2));
