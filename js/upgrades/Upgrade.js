@@ -6,6 +6,7 @@
 import EPManager from "../ep/Manager.js";
 import ResourceManager from "../resource/Manager.js";
 import BigNumber from "../number/BigNumber.js";
+import eventBus from "../core/eventBus.js";
 
 class Upgrade {
     constructor(
@@ -170,6 +171,12 @@ class Upgrade {
         }
 
         this.level += 1;
+        if (this.type === "infinite" && this.targetResource) {
+            eventBus.emit("upgrade:resource-purchased", {
+                resourceId: this.targetResource,
+                seconds: 10
+            });
+        }
         return true;
     }
 
@@ -204,6 +211,13 @@ class Upgrade {
     }
 
     getMultiplier() {
+        if (["divine_revelation", "heavenly_blessing", "world_tree"].includes(this.id)) {
+            const decimalExponent = this.level * Math.log10(1.2);
+            const exponent = Math.floor(decimalExponent / 3);
+            const mantissa = Math.pow(10, decimalExponent - exponent * 3);
+            return BigNumber.fromLayered(mantissa, exponent, 0);
+        }
+
         if (this.type !== "infinite") {
             return BigNumber.from(Math.pow(this.multiplier, this.level));
         }
@@ -221,6 +235,13 @@ class Upgrade {
         const mantissa = Math.pow(10, decimalExponent - exponent * 3);
 
         return BigNumber.fromLayered(mantissa, exponent, 0);
+    }
+
+    getGrowthRate() {
+        if (!["divine_revelation", "heavenly_blessing", "world_tree"].includes(this.id)) {
+            return BigNumber.zero();
+        }
+        return BigNumber.from(0.05).multiply(this.getMultiplier());
     }
 
     getEffectText() {
