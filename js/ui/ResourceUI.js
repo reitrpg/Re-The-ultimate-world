@@ -17,6 +17,10 @@ class ResourceUI {
         if (this.initialized) return;
         this.initialized = true;
         eventBus.on("resource:update", () => this.refresh());
+        // Synchronize the displayed material balances after every simulation tick.
+        // The animation-frame loop may interpolate between ticks, but each tick
+        // starts from the exact ResourceManager amount and latest production rate.
+        eventBus.on("game:update", () => this.refresh());
         this.render();
         this.startDisplayLoop();
     }
