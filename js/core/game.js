@@ -11,6 +11,7 @@ import AchievementManager from "../achievements/Manager.js";
 import UpgradeManager from "../upgrades/Manager.js";
 import ResearchManager from "../research/Manager.js";
 import AutomationManager from "../automation/Manager.js";
+import PlasmaManager from "../plasma/Manager.js";
 
 class Game {
     constructor() {
@@ -21,6 +22,9 @@ class Game {
         eventBus.on("settings:update", payload => {
             if (payload?.key === "tickSpeed" && this.running) this.restart();
         });
+        eventBus.on("plasma:update", () => {
+            if (this.running) this.restart();
+        });
 
         AutomationManager.initialize();
     }
@@ -29,7 +33,10 @@ class Game {
         if (this.running) return;
         this.running = true;
         this.lastUpdate = Date.now();
-        this.interval = setInterval(() => this.update(), SettingsManager.getTickSpeed());
+        this.interval = setInterval(
+            () => this.update(),
+            Math.min(SettingsManager.getTickSpeed(), PlasmaManager.getAutomationIntervalMs())
+        );
     }
 
     stop() {
