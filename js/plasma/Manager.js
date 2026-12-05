@@ -59,6 +59,7 @@ class PlasmaManager {
         if (!cost || !this.energy.greaterOrEqual(cost)) return false;
         this.energy = this.energy.subtract(cost);
         this.automationUpgradeLevel += 1;
+        eventBus.emit("plasma:automation-speed:update");
         eventBus.emit("plasma:update");
         return true;
     }
@@ -105,6 +106,7 @@ class PlasmaManager {
         this.automationUpgradeLevel = Number.isFinite(level)
             ? Math.max(0, Math.min(MAX_AUTOMATION_UPGRADE_LEVEL, Math.floor(level)))
             : 0;
+        if (!this.unlocked) this.automationUpgradeLevel = 0;
     }
 }
 
