@@ -209,10 +209,16 @@ class World {
             this.getAllResourceMultiplier() *
             this.getResourceUniqueMultiplier(id);
 
+        const rebirthProductionLevel = UpgradeManager.get("rebirth_production_boost")?.level || 0;
+        const rebirthProductionBonus = BigNumber.one().add(
+            rebirthMultiplier.multiply(0.001 * rebirthProductionLevel)
+        );
+
         return levelAdjustedProduction
             .multiply(this.getResourceMultiplier(id))
             .multiply(uniqueMultiplier)
             .multiply(rebirthMultiplier)
+            .multiply(rebirthProductionBonus)
             .multiply(UpgradeManager.getResourceBonusMultiplier(id))
             .multiply(this.getResourceGrowthMultiplier(id, elapsedTimeOverride));
     }
