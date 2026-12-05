@@ -1,4 +1,4 @@
-const CACHE_NAME = "world-creator-v156";
+const CACHE_NAME = "world-creator-v157";
 
 const FILES_TO_CACHE = [
     "./",
