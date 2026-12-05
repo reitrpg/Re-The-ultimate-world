@@ -49,20 +49,30 @@ class OfflineProgress {
             .multiply(UpgradeManager.getTotalMultiplier())
             .multiply(AchievementManager.getTotalMultiplier());
 
+        const elapsedTimeBefore = world.elapsedTime;
         world.advanceElapsedTime(seconds);
+        const elapsedTimeAfter = world.elapsedTime;
 
         const amounts = {};
         let experienceGain = BigNumber.zero();
 
         ["plant", "metal", "magic"].forEach(id => {
-            const production = world.getResourceProduction(id).multiply(globalMultiplier);
-            const amount = production.multiply(seconds);
+            const productionBefore = world
+                .getResourceProduction(id, elapsedTimeBefore)
+                .multiply(globalMultiplier);
+            const productionAfter = world
+                .getResourceProduction(id, elapsedTimeAfter)
+                .multiply(globalMultiplier);
+            // The growth multiplier is linear in elapsed time, so the
+            // endpoint average gives the exact offline production integral.
+            const averageProduction = productionBefore.add(productionAfter).divide(2);
+            const amount = averageProduction.multiply(seconds);
 
             if (amount.lessOrEqual(0)) return;
 
             if (ResourceManager.produce(id, amount)) {
                 const resource = ResourceManager.get(id);
-                if (resource) resource.production = production;
+                if (resource) resource.production = productionAfter;
                 amounts[id] = amount;
                 experienceGain = experienceGain.add(amount);
             }
