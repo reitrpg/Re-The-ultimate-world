@@ -100,7 +100,7 @@ class UpgradeUI {
         const effect = document.createElement("p");
         const effectText = upgrade.getEffectText?.() || "";
         if (upgrade.id === "rebirth_production_boost") {
-            effect.textContent = "効果 : 新生倍率の0.1% × Lv（全素材共通） / " + effectText;
+            effect.textContent = "効果 : 新生倍率による生産倍率をLvごとに0.1%増加（全素材共通） / " + effectText;
         } else if (["divine_revelation", "heavenly_blessing", "world_tree"].includes(upgrade.id)) {
             effect.textContent = "効果 : +" + Formatter.format(upgrade.getGrowthRate()) +
                 "倍/秒（Lvごとに1.2倍） / " + effectText;
