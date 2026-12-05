@@ -49,6 +49,8 @@ class OfflineProgress {
             .multiply(UpgradeManager.getTotalMultiplier())
             .multiply(AchievementManager.getTotalMultiplier());
 
+        world.advanceElapsedTime(seconds);
+
         const amounts = {};
         let experienceGain = BigNumber.zero();
 
