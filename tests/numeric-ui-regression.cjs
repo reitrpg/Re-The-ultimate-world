@@ -125,9 +125,13 @@ const BASE_URL = "http://127.0.0.1:4173/";
       const plantGrowthMultiplier = activeWorld.getResourceGrowthMultiplier("plant").toNumber();
       const metalGrowthMultiplier = activeWorld.getResourceGrowthMultiplier("metal").toNumber();
       const magicGrowthMultiplier = activeWorld.getResourceGrowthMultiplier("magic").toNumber();
+      UpgradeManager.get("plant_fivefold").level = 1;
+      const plantFivefoldBonus = UpgradeManager.getResourceBonusMultiplier("plant").toNumber();
+      UpgradeManager.get("plant_fivefold").level = 0;
       const timeGrowthIndependent = Math.abs(plantGrowthMultiplier - 8.2) < 1e-9 &&
         Math.abs(metalGrowthMultiplier - 5.8) < 1e-9 &&
-        Math.abs(magicGrowthMultiplier - 4) < 1e-9;
+        Math.abs(magicGrowthMultiplier - 4) < 1e-9 &&
+        Math.abs(plantFivefoldBonus - 5) < 1e-9;
 
       // A successful purchase subtracts ten seconds from that resource's
       // effective post-new-birth time; other materials remain unchanged.
