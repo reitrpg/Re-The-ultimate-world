@@ -309,8 +309,8 @@ const BASE_URL = "http://127.0.0.1:4173/";
     assert.equal(numeric.rebirthBoostInitialCost, 2e7, "Rebirth production boost must start at 2e7 EP");
     assert.equal(numeric.rebirthBoostSecondCost, 4e7, "Rebirth production boost cost must double each purchase");
     assert.equal(numeric.rebirthBoostMaxLevel, 10, "Rebirth production boost must be capped at ten purchases");
-    assert.ok(Math.abs(numeric.rebirthBoostProductionRatio - 3) < 1e-9,
-      "At rebirth multiplier 1000 and Lv2, the common production multiplier must be +200%");
+    assert.ok(Math.abs(numeric.rebirthBoostProductionRatio - 1.002) < 1e-9,
+      "At rebirth multiplier 1000 and Lv2, rebirth-scaled production must increase by 0.2%");
     assert.equal(numeric.rebirthBoostAppliesToAllMaterials, true,
       "The rebirth production upgrade must be available in all three material production paths");
     assert.equal(numeric.plantPurchaseAccepted, true,
