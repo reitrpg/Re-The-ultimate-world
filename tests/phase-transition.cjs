@@ -102,7 +102,13 @@ const assert = require("node:assert/strict");
         automationUpgradeLevel1: Plasma.getAutomationUpgradeLevel(),
         automationIntervalAfter1: Plasma.getAutomationIntervalMs(),
         automationUpgradeCost2: Plasma.getAutomationUpgradeCost().toNumber(),
-        automationEnergyAfter1: Plasma.getEnergy().toNumber()
+        automationEnergyAfter1: Plasma.getEnergy().toNumber(),
+        automationUpgradePurchase2: Plasma.add(2) && Plasma.purchaseAutomationUpgrade(),
+        automationIntervalAfter2: Plasma.getAutomationIntervalMs(),
+        automationUpgradeCost3: Plasma.getAutomationUpgradeCost().toNumber(),
+        automationUpgradePurchase3: Plasma.add(5) && Plasma.purchaseAutomationUpgrade(),
+        automationPurchaseCountAfter3: Plasma.getAutomationPurchaseCount(),
+        automationUpgradeCost4: Plasma.getAutomationUpgradeCost().toNumber()
       };
     });
 
@@ -127,6 +133,12 @@ const assert = require("node:assert/strict");
     assert.equal(result.automationIntervalAfter1, 500);
     assert.equal(result.automationUpgradeCost2, 2);
     assert.equal(result.automationEnergyAfter1, 0);
+    assert.equal(result.automationUpgradePurchase2, true);
+    assert.equal(result.automationIntervalAfter2, 100);
+    assert.equal(result.automationUpgradeCost3, 5);
+    assert.equal(result.automationUpgradePurchase3, true);
+    assert.equal(result.automationPurchaseCountAfter3, 2);
+    assert.equal(result.automationUpgradeCost4, 15);
 
     console.log("[PASS] EP phase-one completion cinematic and plasma unlock");
     console.log(JSON.stringify(result, null, 2));
