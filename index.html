@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="World Creator - 自分だけの世界を育てる放置ゲーム">
 <link rel="manifest" href="./manifest.json">
-<link rel="modulepreload" href="./js/core/main.js?v=0.0.157">
+<link rel="modulepreload" href="./js/core/main.js?v=0.0.158">
 <link rel="modulepreload" href="./js/core/save.js">
 <link rel="modulepreload" href="./js/core/game.js">
 <link rel="modulepreload" href="./js/utils/OfflineProgress.js">
@@ -14,7 +14,7 @@
 <link rel="modulepreload" href="./js/core/InputManager.js">
 <link rel="modulepreload" href="./js/core/InputActionController.js">
 <link rel="modulepreload" href="./js/ui/UI.js">
-<link rel="stylesheet" href="./style.css?v=0.0.157">
+<link rel="stylesheet" href="./style.css?v=0.0.158">
 <title>World Creator</title>
 </head>
 <body>
@@ -28,6 +28,7 @@
 <nav aria-label="ゲームメニュー">
 <button type="button" data-tab="world" aria-selected="true">世界</button>
 <button type="button" data-tab="plasma" aria-selected="false" hidden>プラズマ</button>
+<button type="button" data-tab="automation" aria-selected="false" hidden>自動化</button>
 <button type="button" data-tab="statistics" aria-selected="false">統計・倍率</button>
 <button type="button" data-tab="achievements" aria-selected="false">実績</button>
 <button type="button" data-tab="settings" aria-selected="false">設定</button>
@@ -67,10 +68,10 @@
 <h3>自動化速度強化</h3>
 <div id="plasma-automation-upgrade"></div>
 </section>
-<section class="plasma-settings-panel">
-<h3>自動化設定</h3>
-<div id="automation-content"></div>
 </section>
+<section id="automation-tab" class="tab-content" data-tab-panel="automation" hidden>
+<h2>自動化設定</h2>
+<div id="automation-content"></div>
 </section>
 <section id="achievements-tab" class="tab-content" data-tab-panel="achievements" hidden>
 <h2>実績</h2><div id="achievement-content"></div>
@@ -129,7 +130,7 @@
 </section>
 </main>
 <div id="notification-container" aria-live="polite"></div>
-<footer id="app-version">World Creator v0.0.157</footer>
-<script type="module" src="./js/core/main.js?v=0.0.157"></script>
+<footer id="app-version">World Creator v0.0.158</footer>
+<script type="module" src="./js/core/main.js?v=0.0.158"></script>
 </body>
 </html>
