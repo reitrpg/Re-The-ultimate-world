@@ -174,7 +174,7 @@ class Upgrade {
         if (this.type === "infinite" && this.targetResource) {
             eventBus.emit("upgrade:resource-purchased", {
                 resourceId: this.targetResource,
-                seconds: 10
+                seconds: 5
             });
         }
         return true;
