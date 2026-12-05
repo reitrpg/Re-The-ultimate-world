@@ -11,7 +11,6 @@ class WorldManager{
    const resourceId = payload?.resourceId;
    const seconds = Number(payload?.seconds) || 10;
    this.getActive()?.reduceResourceGrowthTime?.(resourceId, seconds);
-   eventBus.emit("world:update");
   });
  }
  create(seed){const world=WorldGenerator.generate(seed||Date.now().toString(), SettingsManager.get("language"));this.worlds.push(world);this.activeWorldIndex=this.worlds.length-1;eventBus.emit("world:update");return world;}
