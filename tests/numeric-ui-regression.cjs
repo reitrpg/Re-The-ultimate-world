@@ -133,6 +133,23 @@ const BASE_URL = "http://127.0.0.1:4173/";
         Math.abs(magicGrowthMultiplier - 4) < 1e-9 &&
         Math.abs(plantFivefoldBonus - 5) < 1e-9;
 
+      const rebirthBoost = UpgradeManager.get("rebirth_production_boost");
+      const rebirthBoostInitialCost = rebirthBoost.getCost().toNumber();
+      rebirthBoost.level = 1;
+      const rebirthBoostSecondCost = rebirthBoost.getCost().toNumber();
+      const rebirthBoostMaxLevel = rebirthBoost.maxLevel;
+      const originalBirthMultiplierForBoost = activeWorld.newBirthMultiplier;
+      activeWorld.newBirthMultiplier = BigNumber.from(1000);
+      const productionWithoutRebirthBoost = activeWorld.getResourceProduction("plant");
+      rebirthBoost.level = 2;
+      const productionWithRebirthBoost = activeWorld.getResourceProduction("plant");
+      const rebirthBoostProductionRatio = productionWithRebirthBoost.divide(productionWithoutRebirthBoost).toNumber();
+      const rebirthBoostAppliesToAllMaterials = ["plant", "metal", "magic"].every(id =>
+        activeWorld.getResourceProduction(id).greater(0)
+      );
+      activeWorld.newBirthMultiplier = originalBirthMultiplierForBoost;
+      rebirthBoost.level = 0;
+
       // A successful purchase applies a five-second equivalent reduction to
       // that resource's growth time; other materials remain unchanged.
       EPManager.set(1000000);
@@ -228,6 +245,11 @@ const BASE_URL = "http://127.0.0.1:4173/";
         emptyConversionCount,
         EPAfterEmptyConversion,
         timeGrowthIndependent,
+        rebirthBoostInitialCost,
+        rebirthBoostSecondCost,
+        rebirthBoostMaxLevel,
+        rebirthBoostProductionRatio,
+        rebirthBoostAppliesToAllMaterials,
         plantGrowthMultiplier,
         metalGrowthMultiplier,
         magicGrowthMultiplier,
@@ -284,6 +306,13 @@ const BASE_URL = "http://127.0.0.1:4173/";
     assert.equal(numeric.EPAfterEmptyConversion, 0);
     assert.equal(numeric.timeGrowthIndependent, true,
       "Each material must have its own time-based production growth multiplier");
+    assert.equal(numeric.rebirthBoostInitialCost, 2e7, "Rebirth production boost must start at 2e7 EP");
+    assert.equal(numeric.rebirthBoostSecondCost, 4e7, "Rebirth production boost cost must double each purchase");
+    assert.equal(numeric.rebirthBoostMaxLevel, 10, "Rebirth production boost must be capped at ten purchases");
+    assert.ok(Math.abs(numeric.rebirthBoostProductionRatio - 3) < 1e-9,
+      "At rebirth multiplier 1000 and Lv2, the common production multiplier must be +200%");
+    assert.equal(numeric.rebirthBoostAppliesToAllMaterials, true,
+      "The rebirth production upgrade must be available in all three material production paths");
     assert.equal(numeric.plantPurchaseAccepted, true,
       "The plant growth upgrade purchase should succeed");
     assert.equal(numeric.plantTimeReductionAfterPurchase, 5,
