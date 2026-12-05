@@ -49,7 +49,7 @@ class PlasmaManager {
         if (level === 1) return "自動化の実行間隔を100msにする";
         if (level === 2) return "一度の自動購入数を2倍にする（2個）";
         if (level < 11) return "一度の自動購入数を" + this.getAutomationPurchaseCount() * 2 + "個にする";
-        if (level === 11) return "一度の自動購入数を512個にする";
+        if (level === 11) return "購入可能な強化を全購入する";
         return "購入可能な強化を全購入する";
     }
 
