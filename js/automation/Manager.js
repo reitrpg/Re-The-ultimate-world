@@ -6,6 +6,7 @@ import StatisticsManager from "../statistics/Manager.js";
 import BigNumber from "../number/BigNumber.js";
 import FormulaEvaluator from "../automation/FormulaEvaluator.js";
 import eventBus from "../core/eventBus.js";
+import PlasmaManager from "../plasma/Manager.js";
 
 const MODES = {
     RATIO: "ratio",
@@ -23,6 +24,7 @@ class AutomationManager {
         this.converterRates = new Map();
         this.converterModes = new Map();
         this.converterTimers = new Map();
+        this.automatedPurchasesInProgress = new Set();
         this.initialized = false;
     }
 
@@ -275,14 +277,38 @@ class AutomationManager {
         }
     }
 
+    async buyAutomatedUpgrade(id) {
+        if (this.automatedPurchasesInProgress.has(id)) return;
+        this.automatedPurchasesInProgress.add(id);
+        const purchaseCount = PlasmaManager.getAutomationPurchaseCount();
+        let bought = 0;
+        let batchCount = 0;
+
+        try {
+            while (bought < purchaseCount) {
+                const upgrade = UpgradeManager.get(id);
+                if (!upgrade || !upgrade.isUnlocked() || !upgrade.canBuy()) break;
+
+                const currentEP = EPManager.get();
+                const allowedCost = currentEP.multiply(this.getUpgradeSpendRate(id));
+                if (upgrade.getCost().greater(allowedCost)) break;
+                if (!UpgradeManager.buy(id)) break;
+
+                bought += 1;
+                batchCount += 1;
+                if (batchCount >= 250) {
+                    batchCount = 0;
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                }
+            }
+        } finally {
+            this.automatedPurchasesInProgress.delete(id);
+        }
+    }
+
     update(deltaTime = 0) {
         for (const [id, enabled] of this.upgradeAutomation) {
-            if (!enabled) continue;
-            const upgrade = UpgradeManager.get(id);
-            if (!upgrade || !upgrade.isUnlocked()) continue;
-            const currentEP = EPManager.get();
-            const allowedCost = currentEP.multiply(this.getUpgradeSpendRate(id));
-            if (!upgrade.getCost().greater(allowedCost)) UpgradeManager.buy(id);
+            if (enabled) this.buyAutomatedUpgrade(id);
         }
 
         for (const [id, enabled] of this.converterAutomation) {
