@@ -153,7 +153,7 @@ class World {
         return this.resourceFeatures?.[id] || id;
     }
 
-    getResourceGrowthMultiplier(id) {
+    getResourceGrowthMultiplier(id, elapsedTimeOverride = null) {
         const upgradeIds = {
             plant: "divine_revelation",
             metal: "heavenly_blessing",
@@ -165,9 +165,12 @@ class World {
         const growthRate = BigNumber.from(0.05).multiply(
             upgrade?.getMultiplier?.() ?? 1
         );
+        const elapsedBase = elapsedTimeOverride === null || elapsedTimeOverride === undefined
+            ? this.elapsedTime
+            : Math.max(0, Number(elapsedTimeOverride) || 0);
         const elapsed = Math.max(
             0,
-            this.elapsedTime - Math.max(0, Number(this.resourceGrowthTimeReduction?.[id]) || 0)
+            elapsedBase - Math.max(0, Number(this.resourceGrowthTimeReduction?.[id]) || 0)
         );
 
         return BigNumber.one().add(growthRate.multiply(elapsed));
@@ -189,7 +192,7 @@ class World {
         return true;
     }
 
-    getResourceProduction(id) {
+    getResourceProduction(id, elapsedTimeOverride = null) {
         let rebirthMultiplier = BigNumber.from(this.newBirthMultiplier);
 
         // An invalid saved multiplier must never turn all production negative.
@@ -211,7 +214,7 @@ class World {
             .multiply(uniqueMultiplier)
             .multiply(rebirthMultiplier)
             .multiply(UpgradeManager.getResourceBonusMultiplier(id))
-            .multiply(this.getResourceGrowthMultiplier(id));
+            .multiply(this.getResourceGrowthMultiplier(id, elapsedTimeOverride));
     }
 
     gainExperience(amount) {
