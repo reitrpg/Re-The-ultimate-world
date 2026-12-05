@@ -41,6 +41,10 @@ class Upgrade {
     }
 
     getCost() {
+        if (this.id === "rebirth_production_boost") {
+            return this.baseCost.multiply(Math.pow(2, this.level));
+        }
+
         if (this.id === "creator_will") {
             const decimalExponent = (2 * this.level) + 3;
             const exponent = Math.floor(decimalExponent / 3);
