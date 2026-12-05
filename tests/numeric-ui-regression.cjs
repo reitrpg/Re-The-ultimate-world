@@ -114,6 +114,27 @@ const BASE_URL = "http://127.0.0.1:4173/";
 
       const originalLevel = activeWorld.level;
       const originalRequirement = activeWorld.getRequiredExperience;
+
+      // Resource production growth is time-based and each material has an
+      // independent elapsed-time offset. Rate = 0.05/s × 1.2^upgradeLv.
+      activeWorld.elapsedTime = 100;
+      activeWorld.resourceGrowthTimeReduction = { plant: 0, metal: 20, magic: 40 };
+      UpgradeManager.get("divine_revelation").level = 2;
+      UpgradeManager.get("heavenly_blessing").level = 1;
+      UpgradeManager.get("world_tree").level = 0;
+      const plantGrowthMultiplier = activeWorld.getResourceGrowthMultiplier("plant").toNumber();
+      const metalGrowthMultiplier = activeWorld.getResourceGrowthMultiplier("metal").toNumber();
+      const magicGrowthMultiplier = activeWorld.getResourceGrowthMultiplier("magic").toNumber();
+      const timeGrowthIndependent = Math.abs(plantGrowthMultiplier - 8.2) < 1e-9 &&
+        Math.abs(metalGrowthMultiplier - 5.8) < 1e-9 &&
+        Math.abs(magicGrowthMultiplier - 4) < 1e-9;
+
+      // A successful purchase subtracts ten seconds from that resource's
+      // effective post-new-birth time; other materials remain unchanged.
+      EPManager.set(1000000);
+      const plantPurchaseAccepted = UpgradeManager.buy("divine_revelation");
+      const plantTimeReductionAfterPurchase = activeWorld.resourceGrowthTimeReduction.plant;
+      const metalTimeReductionAfterPlantPurchase = activeWorld.resourceGrowthTimeReduction.metal;
       const negativeWorldGainRejected = activeWorld.gainExperience(negative) === false;
       const levelAfterNegativeGain = activeWorld.level;
 
@@ -144,7 +165,11 @@ const BASE_URL = "http://127.0.0.1:4173/";
       });
 
       EPManager.set(321);
+      activeWorld.elapsedTime = 123;
+      const timeReductionBeforeBirth = { ...activeWorld.resourceGrowthTimeReduction };
       const realNewBirthAccepted = NewBirthManager.newBirth();
+      const elapsedTimeAfterBirth = activeWorld.elapsedTime;
+      const timeReductionAfterBirth = { ...activeWorld.resourceGrowthTimeReduction };
       const EPAfterNewBirth = EPManager.get().toNumber();
       const materialsAfterNewBirth = Object.fromEntries(
         ["plant", "metal", "magic"].map(id => [
@@ -198,6 +223,13 @@ const BASE_URL = "http://127.0.0.1:4173/";
         plantAfterConversion,
         emptyConversionCount,
         EPAfterEmptyConversion,
+        timeGrowthIndependent,
+        plantGrowthMultiplier,
+        metalGrowthMultiplier,
+        magicGrowthMultiplier,
+        plantPurchaseAccepted,
+        plantTimeReductionAfterPurchase,
+        metalTimeReductionAfterPlantPurchase,
         negativeWorldGainRejected,
         levelAfterNegativeGain,
         originalLevel,
@@ -205,6 +237,9 @@ const BASE_URL = "http://127.0.0.1:4173/";
         largeLevelProductionBonusFinite: largeLevelProductionBonus.isFinite() && largeLevelProductionBonus.greater(0),
         zeroThresholdDidNotHang,
         realNewBirthAccepted,
+        elapsedTimeAfterBirth,
+        timeReductionBeforeBirth,
+        timeReductionAfterBirth,
         EPAfterNewBirth,
         materialsAfterNewBirth,
         productionBeforeBirth,
@@ -243,6 +278,14 @@ const BASE_URL = "http://127.0.0.1:4173/";
     assert.equal(numeric.plantAfterConversion, 0);
     assert.equal(numeric.emptyConversionCount, 0);
     assert.equal(numeric.EPAfterEmptyConversion, 0);
+    assert.equal(numeric.timeGrowthIndependent, true,
+      "Each material must have its own time-based production growth multiplier");
+    assert.equal(numeric.plantPurchaseAccepted, true,
+      "The plant growth upgrade purchase should succeed");
+    assert.equal(numeric.plantTimeReductionAfterPurchase, 10,
+      "A plant upgrade purchase must subtract ten seconds from plant growth time");
+    assert.equal(numeric.metalTimeReductionAfterPlantPurchase, 20,
+      "Plant purchases must not change metal growth time");
     assert.equal(numeric.negativeWorldGainRejected, true, "Negative EXP gains must be ignored");
     assert.equal(numeric.levelAfterNegativeGain, numeric.originalLevel,
       "Negative EXP must not cause an unintended level-up");
@@ -254,6 +297,9 @@ const BASE_URL = "http://127.0.0.1:4173/";
       "A zero EXP requirement must not lock the game loop");
     assert.equal(numeric.realNewBirthAccepted, true, "Real new birth must complete");
     assert.equal(numeric.EPAfterNewBirth, 0, "New birth must reset EP");
+    assert.equal(numeric.elapsedTimeAfterBirth, 0, "New birth must reset the elapsed-time clock");
+    assert.deepEqual(numeric.timeReductionAfterBirth, numeric.timeReductionBeforeBirth,
+      "Per-resource time reductions must persist through new birth");
     assert.ok(numeric.materialsAfterNewBirth.plant === 0,
       "New birth must reset plant amount");
 
