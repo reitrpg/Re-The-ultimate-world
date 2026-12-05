@@ -210,9 +210,8 @@ class World {
             this.getResourceUniqueMultiplier(id);
 
         const rebirthProductionLevel = UpgradeManager.get("rebirth_production_boost")?.level || 0;
-        const rebirthProductionBonus = BigNumber.one().add(
-            rebirthMultiplier.multiply(0.001 * rebirthProductionLevel)
-        );
+        // 新生倍率による生産倍率そのものを、Lvごとに0.1%ずつ増幅する。
+        const rebirthProductionBonus = BigNumber.one().add(0.001 * rebirthProductionLevel);
 
         return levelAdjustedProduction
             .multiply(this.getResourceMultiplier(id))
