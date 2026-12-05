@@ -110,6 +110,25 @@ class UpgradeManager {
         return true;
     }
 
+    getResourceBonusMultiplier(id) {
+        let multiplier = BigNumber.one();
+        const primaryUpgradeIds = {
+            plant: "divine_revelation",
+            metal: "heavenly_blessing",
+            magic: "world_tree"
+        };
+        const primaryId = primaryUpgradeIds[id];
+
+        this.getAll().forEach(upgrade => {
+            if (!upgrade.isUnlocked()) return;
+            if (upgrade.id === primaryId) return;
+            if (upgrade.getTargetResource?.() !== id) return;
+            multiplier = multiplier.multiply(upgrade.getMultiplier());
+        });
+
+        return multiplier;
+    }
+
     getResourceMultiplier(id) {
         let multiplier = BigNumber.one();
         this.getAll().forEach(upgrade => {
