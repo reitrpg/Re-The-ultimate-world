@@ -4,7 +4,16 @@ import eventBus from "../core/eventBus.js";
 import SettingsManager from "../settings/Manager.js";
 
 class WorldManager{
- constructor(){this.worlds=[];this.activeWorldIndex=0;}
+ constructor(){
+  this.worlds=[];
+  this.activeWorldIndex=0;
+  eventBus.on("upgrade:resource-purchased", payload => {
+   const resourceId = payload?.resourceId;
+   const seconds = Number(payload?.seconds) || 10;
+   this.getActive()?.reduceResourceGrowthTime?.(resourceId, seconds);
+   eventBus.emit("world:update");
+  });
+ }
  create(seed){const world=WorldGenerator.generate(seed||Date.now().toString(), SettingsManager.get("language"));this.worlds.push(world);this.activeWorldIndex=this.worlds.length-1;eventBus.emit("world:update");return world;}
  get(index){return this.worlds[index];}
  getAll(){return this.worlds;}
