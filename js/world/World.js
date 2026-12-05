@@ -45,6 +45,8 @@ class World {
             magic: "植物の大地"
         };
         this.newBirthCount = 0;
+        this.elapsedTime = 0;
+        this.resourceGrowthTimeReduction = { plant: 0, metal: 0, magic: 0 };
     }
 
     generateRarity() {
@@ -151,6 +153,42 @@ class World {
         return this.resourceFeatures?.[id] || id;
     }
 
+    getResourceGrowthMultiplier(id) {
+        const upgradeIds = {
+            plant: "divine_revelation",
+            metal: "heavenly_blessing",
+            magic: "world_tree"
+        };
+        if (!RESOURCE_IDS.includes(id)) return BigNumber.one();
+
+        const upgrade = UpgradeManager.get(upgradeIds[id]);
+        const growthRate = BigNumber.from(0.05).multiply(
+            upgrade?.getMultiplier?.() ?? 1
+        );
+        const elapsed = Math.max(
+            0,
+            this.elapsedTime - Math.max(0, Number(this.resourceGrowthTimeReduction?.[id]) || 0)
+        );
+
+        return BigNumber.one().add(growthRate.multiply(elapsed));
+    }
+
+    reduceResourceGrowthTime(id, seconds = 10) {
+        if (!RESOURCE_IDS.includes(id)) return false;
+        const amount = Number(seconds);
+        if (!Number.isFinite(amount) || amount <= 0) return false;
+        this.resourceGrowthTimeReduction[id] =
+            Math.max(0, Number(this.resourceGrowthTimeReduction[id]) || 0) + amount;
+        return true;
+    }
+
+    advanceElapsedTime(seconds) {
+        const amount = Number(seconds);
+        if (!Number.isFinite(amount) || amount <= 0) return false;
+        this.elapsedTime = Math.max(0, Number(this.elapsedTime) || 0) + amount;
+        return true;
+    }
+
     getResourceProduction(id) {
         let rebirthMultiplier = BigNumber.from(this.newBirthMultiplier);
 
@@ -171,7 +209,8 @@ class World {
         return levelAdjustedProduction
             .multiply(this.getResourceMultiplier(id))
             .multiply(uniqueMultiplier)
-            .multiply(rebirthMultiplier);
+            .multiply(rebirthMultiplier)
+            .multiply(this.getResourceGrowthMultiplier(id));
     }
 
     gainExperience(amount) {
@@ -355,6 +394,7 @@ class World {
         this.exp = BigNumber.zero();
         this.level = 1;
         this.baseProduction = BigNumber.one();
+        this.elapsedTime = 0;
 
         return true;
     }
@@ -371,6 +411,8 @@ class World {
             return BigNumber.zero();
         }
 
+        this.advanceElapsedTime(seconds);
+
         const globalMultiplier = BigNumber.from(
             ResearchManager.getTotalMultiplier()
         )
@@ -382,8 +424,7 @@ class World {
         RESOURCE_IDS.forEach(id => {
             const production = this
                 .getResourceProduction(id)
-                .multiply(globalMultiplier)
-                .multiply(UpgradeManager.getResourceMultiplier(id));
+                .multiply(globalMultiplier);
 
             const amount = production.multiply(seconds);
 
@@ -433,6 +474,8 @@ class World {
             totalExperience: this.totalExperience.toJSON(),
             newBirthMultiplier: this.newBirthMultiplier.toJSON(),
             newBirthCount: this.newBirthCount,
+            elapsedTime: this.elapsedTime,
+            resourceGrowthTimeReduction: { ...this.resourceGrowthTimeReduction },
             baseProduction: this.baseProduction.toJSON(),
             uniqueEffect: { ...this.uniqueEffect },
             resourceMultipliers: { ...this.resourceMultipliers },
@@ -475,6 +518,12 @@ class World {
             0,
             Number(data.newBirthCount ?? data.rebirthCount) || 0
         );
+        this.elapsedTime = Math.max(0, Number(data.elapsedTime) || 0);
+        this.resourceGrowthTimeReduction = {
+            plant: Math.max(0, Number(data.resourceGrowthTimeReduction?.plant) || 0),
+            metal: Math.max(0, Number(data.resourceGrowthTimeReduction?.metal) || 0),
+            magic: Math.max(0, Number(data.resourceGrowthTimeReduction?.magic) || 0)
+        };
         this.baseProduction = BigNumber.from(data.baseProduction ?? 10);
 
         if (this.baseProduction.less(1)) {
