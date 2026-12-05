@@ -22,7 +22,7 @@ class Game {
         eventBus.on("settings:update", payload => {
             if (payload?.key === "tickSpeed" && this.running) this.restart();
         });
-        eventBus.on("plasma:update", () => {
+        eventBus.on("plasma:automation-speed:update", () => {
             if (this.running) this.restart();
         });
 
